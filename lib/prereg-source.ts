@@ -7,8 +7,12 @@ export const PREREG_SOURCES = { chat: "오픈채팅", insta: "인스타그램", 
 export type PreregSource = keyof typeof PREREG_SOURCES;
 export const PREREG_SOURCE_KEYS = Object.keys(PREREG_SOURCES) as [PreregSource, ...PreregSource[]];
 
+/** 광고 대행사가 쓰는 다른 이름(12/1 네이버 검색광고) — 노션에는 '광고'로 저장 */
+const SOURCE_ALIASES: Record<string, PreregSource> = { naver: "ad" };
+
 export function parsePreregSource(raw: string | null | undefined): PreregSource {
   const v = (raw ?? "").trim().toLowerCase();
+  if (v in SOURCE_ALIASES) return SOURCE_ALIASES[v];
   return (PREREG_SOURCE_KEYS as string[]).includes(v) ? (v as PreregSource) : "direct";
 }
 
@@ -27,4 +31,10 @@ export function channelPageviewUrl(rawUrl: string): string {
   const src = parsePreregSource(u.searchParams.get("utm_source"));
   if (src === "direct") return rawUrl;
   return `${u.origin}/utm/${src}${u.pathname === "/" ? "" : u.pathname}`;
+}
+
+/** 광고 캠페인(utm_campaign, 12/1) — 노션 '캠페인' 칸에 그대로 저장(캠페인별 신청 수 집계). 없으면 빈칸, 너무 길면 자른다 */
+export const PREREG_CAMPAIGN_MAX = 100;
+export function parsePreregCampaign(raw: string | null | undefined): string {
+  return (raw ?? "").trim().slice(0, PREREG_CAMPAIGN_MAX);
 }
