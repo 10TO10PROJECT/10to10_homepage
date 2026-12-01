@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SiteAnalytics } from "@/components/analytics/SiteAnalytics";
+import { NaverAnalytics } from "@/components/analytics/NaverAnalytics";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE } from "@/lib/site";
 import { SiteChrome } from "@/components/layout/SiteChrome";
@@ -53,6 +54,7 @@ export default function RootLayout({
         <KakaoFab />
         <StickyCta prereg={isPreregOpen()} />
         <SiteAnalytics />
+        <NaverAnalytics />
         <SpeedInsights />
       </body>
     </html>

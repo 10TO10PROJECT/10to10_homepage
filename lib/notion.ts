@@ -34,7 +34,7 @@ export async function createInquiryRow(input: {
 
 /**
  * 앱 사전 예약 한 건 — 노션 DB(NOTION_PREREG_DB_ID) 속성: 신청(제목) · 휴대폰(전화) · 구분(선택) · 학년(선택) · 상태(선택)
- * + 11/21 동네(선택) · 소식수신(체크박스) · 유입(선택). DB에 이 칸이 없으면 저장이 실패하므로 칸 이름을 바꾸지 말 것.
+ * + 11/21 동네(선택) · 소식수신(체크박스) · 유입(선택) + 12/1 캠페인(텍스트, utm_campaign). DB에 이 칸이 없으면 저장이 실패하므로 칸 이름을 바꾸지 말 것.
  * 개인정보 동의는 폼·API에서 필수로 검사하므로 저장된 행은 모두 동의한 건이다. 소식수신은 [선택] 광고성 정보 수신 동의.
  */
 export async function createPreregRow(input: {
@@ -44,6 +44,7 @@ export async function createPreregRow(input: {
   phone: string;
   marketing: boolean;
   source: PreregSource;
+  campaign: string;
 }) {
   const dbId = process.env.NOTION_PREREG_DB_ID;
   if (!dbId) throw new Error("NOTION_PREREG_DB_ID is not set");
@@ -59,6 +60,7 @@ export async function createPreregRow(input: {
       동네: { select: { name: input.region } },
       소식수신: { checkbox: input.marketing },
       유입: { select: { name: PREREG_SOURCES[input.source] } },
+      캠페인: { rich_text: input.campaign ? [{ text: { content: input.campaign } }] : [] },
       상태: { select: { name: "알림 대기" } },
     },
   });

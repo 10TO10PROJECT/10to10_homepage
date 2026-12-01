@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PREREG_SOURCE_KEYS } from "@/lib/prereg-source";
+import { PREREG_SOURCE_KEYS, parsePreregCampaign } from "@/lib/prereg-source";
 
 const KOREAN_MOBILE = /^010[-]?\d{3,4}[-]?\d{4}$/;
 
@@ -22,7 +22,7 @@ export const PREREG_REGION_HINTS: Partial<Record<(typeof PREREG_REGIONS)[number]
 };
 
 // 유입 경로(utm_source) — 화면에는 보이지 않게 함께 저장. 정의는 lib/prereg-source.ts
-export { PREREG_SOURCES, parsePreregSource, type PreregSource } from "@/lib/prereg-source";
+export { PREREG_SOURCES, parsePreregSource, parsePreregCampaign, type PreregSource } from "@/lib/prereg-source";
 
 /** 앱 사전 예약 — 클라이언트와 API가 같은 스키마로 검사(동의·14세 확인은 서버에서도 강제) */
 export const preregSchema = z
@@ -37,6 +37,8 @@ export const preregSchema = z
     marketing: z.boolean().default(false),
     // 주소에서 읽은 유입 경로 — 값이 이상해도 신청을 막지 않고 direct로 저장
     source: z.enum(PREREG_SOURCE_KEYS).catch("direct"),
+    // 광고 캠페인(utm_campaign) — 없거나 이상하면 빈칸
+    campaign: z.string().catch("").transform(parsePreregCampaign),
     // 봇 차단 칸 — 여기서 거르지 않고 API가 조용히 성공처럼 응답한다(봇에게 걸렸다는 신호를 주지 않음)
     honeypot: z.string().optional().default(""),
   })

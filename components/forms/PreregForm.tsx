@@ -1,22 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   PREREG_GRADES,
   PREREG_REGION_HINTS,
   PREREG_REGIONS,
   PREREG_ROLES,
   PREREG_STUDENT_GRADES,
+  parsePreregCampaign,
   parsePreregSource,
   preregSchema,
 } from "@/lib/schema/prereg";
 import { HOME_PREREG } from "@/lib/content/home";
 import { PREREG_MATERIALS } from "@/lib/content/prereg-materials";
+import { trackNaverLead } from "@/lib/naver-wcs";
 
 type Role = keyof typeof PREREG_ROLES;
 
 /** 채널 주소(?utm_source=…)로 들어온 뒤 다른 페이지를 둘러보고 돌아와도 유입 경로가 남도록 이 탭에만 기억 */
 const SOURCE_KEY = "10to10-prereg-source";
+const CAMPAIGN_KEY = "10to10-prereg-campaign";
 
 function readSource() {
   const fromUrl = new URLSearchParams(window.location.search).get("utm_source");
@@ -25,6 +28,17 @@ function readSource() {
     return parsePreregSource(window.sessionStorage.getItem(SOURCE_KEY));
   } catch {
     return "direct" as const;
+  }
+}
+
+/** 광고 캠페인(utm_campaign) — 유입 경로와 같은 방식으로 주소 → 이 탭의 기억 순서로 읽는다 */
+function readCampaign() {
+  const fromUrl = new URLSearchParams(window.location.search).get("utm_campaign");
+  if (fromUrl) return parsePreregCampaign(fromUrl);
+  try {
+    return parsePreregCampaign(window.sessionStorage.getItem(CAMPAIGN_KEY));
+  } catch {
+    return "";
   }
 }
 
@@ -44,11 +58,18 @@ export function PreregForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const grades: readonly string[] = role === "parent" ? PREREG_GRADES : PREREG_STUDENT_GRADES;
 
+  // 네이버 신청 완료 전환은 저장 성공 한 번에 한 번만(중복 클릭·재렌더 방지)
+  const leadSent = useRef(false);
+  // 같은 순간 여러 번 누른 제출이 여러 건 저장되지 않게(버튼 비활성화는 다음 화면 그리기 때 적용돼 늦다)
+  const submitting = useRef(false);
+
   useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get("utm_source");
-    if (!fromUrl) return;
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get("utm_source");
+    const campaign = params.get("utm_campaign");
     try {
-      window.sessionStorage.setItem(SOURCE_KEY, parsePreregSource(fromUrl));
+      if (fromUrl) window.sessionStorage.setItem(SOURCE_KEY, parsePreregSource(fromUrl));
+      if (campaign) window.sessionStorage.setItem(CAMPAIGN_KEY, parsePreregCampaign(campaign));
     } catch {
       // 저장소를 막아 둔 브라우저 — 제출 때 주소에서 다시 읽는다
     }
@@ -72,6 +93,7 @@ export function PreregForm() {
       over14: fd.get("over14") === "on",
       marketing: fd.get("marketing") === "on",
       source: readSource(),
+      campaign: readCampaign(),
       honeypot: String(fd.get("website") ?? ""),
     });
     if (!parsed.success) {
@@ -84,6 +106,8 @@ export function PreregForm() {
       return;
     }
 
+    if (submitting.current) return;
+    submitting.current = true;
     setErrors({});
     setStatus("submitting");
     try {
@@ -94,10 +118,22 @@ export function PreregForm() {
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; stored?: boolean };
       if (!res.ok || !json.ok) throw new Error("server error");
-      setStored(json.stored !== false);
+      const stored = json.stored !== false;
+      setStored(stored);
       setStatus("done");
+      // 노션에 실제로 저장된 경우에만 신청 완료 전환(로컬 미리보기·실패 때는 보내지 않음)
+      if (stored && !leadSent.current) {
+        leadSent.current = true;
+        try {
+          trackNaverLead();
+        } catch {
+          // 추적 스크립트 오류가 신청 완료 화면을 막지 않게
+        }
+      }
     } catch {
       setStatus("error");
+    } finally {
+      submitting.current = false;
     }
   }
 

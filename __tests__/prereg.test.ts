@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { parsePreregSource, preregSchema } from "@/lib/schema/prereg";
+import { parsePreregCampaign, parsePreregSource, preregSchema } from "@/lib/schema/prereg";
 import { channelPageviewUrl } from "@/lib/prereg-source";
 import { isPreregOpen, isPreregStoreReady } from "@/lib/prereg";
 import { STAGE_LEGACY_ANCHORS } from "@/lib/content/home";
@@ -58,6 +58,19 @@ describe("app pre-registration schema", () => {
     expect(r.success && r.data.source).toBe("direct");
     const ad = preregSchema.safeParse({ ...base, source: "ad" });
     expect(ad.success && ad.data.source).toBe("ad");
+  });
+
+  it("treats the ad agency's utm_source=naver as 광고, and keeps utm_campaign as text (blank if missing)", () => {
+    expect(parsePreregSource("naver")).toBe("ad");
+    expect(parsePreregCampaign(" brand_keyword ")).toBe("brand_keyword");
+    expect(parsePreregCampaign(null)).toBe("");
+    expect(parsePreregCampaign("x".repeat(300))).toHaveLength(100);
+    const none = preregSchema.safeParse(base);
+    expect(none.success && none.data.campaign).toBe("");
+    const bad = preregSchema.safeParse({ ...base, campaign: 123 });
+    expect(bad.success && bad.data.campaign).toBe("");
+    const ok = preregSchema.safeParse({ ...base, campaign: "동탄_학부모" });
+    expect(ok.success && ok.data.campaign).toBe("동탄_학부모");
   });
 
   it("logs a channel visit under /utm/<채널> so page stats can count clicks per channel", () => {
@@ -143,6 +156,12 @@ describe("POST /api/prereg", () => {
     expect(createPreregRow.mock.calls[0]).toEqual([
       expect.objectContaining({ region: "동탄2신도시", marketing: true, source: "threads" }),
     ]);
+  });
+
+  it("passes the ad campaign (utm_campaign) through to the store", async () => {
+    const res = await post({ ...base, source: "ad", campaign: "prereg_parent" });
+    expect(res.status).toBe(200);
+    expect(createPreregRow.mock.calls[0]).toEqual([expect.objectContaining({ source: "ad", campaign: "prereg_parent" })]);
   });
 
   it("answers a bot that filled the hidden field with a quiet success and stores nothing", async () => {
