@@ -4,7 +4,7 @@ import { KakaoSymbol } from "@/components/ui/Button";
 import { Symbol } from "@/components/brand/Symbol";
 import { PillLink } from "@/components/sections/home/HomeButtons";
 import {
-  PLATFORM_BETA_URL,
+  PLATFORM_BETA,
   PLATFORM_CTA_PHOTO,
   PLATFORM_INFO_ROOM_URL,
   PLATFORM_INSTAGRAM_URL,
@@ -51,12 +51,12 @@ export function PlatformCta() {
               </PillLink>
             </div>
             <a
-              href={PLATFORM_BETA_URL}
+              href={PLATFORM_BETA.url}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 inline-block text-[14px] text-[var(--color-ivory)]/85 underline underline-offset-4 hover:text-[var(--color-ivory)]"
             >
-              웹 베타 먼저 둘러보기 ↗
+              {PLATFORM_BETA.label} <span aria-hidden>↗</span>
             </a>
           </div>
           <p className="mt-3 break-keep text-center text-[12px] text-[var(--color-ash)]/80">{PLATFORM_CTA_PHOTO.caption}</p>

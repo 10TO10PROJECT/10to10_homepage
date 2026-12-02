@@ -167,3 +167,14 @@ export const PLATFORM_CTA_PHOTO = {
 export const PLATFORM_INFO_ROOM_URL = "https://open.kakao.com/o/pgC72bSi";
 export const PLATFORM_INSTAGRAM_URL = "https://www.instagram.com/10to10.kr/";
 export const PLATFORM_BETA_URL = "https://www.10to10.ai.kr";
+
+/**
+ * 웹 베타 바로가기 — 앱 출시 전, 웹에서 먼저 써 볼 수 있게 메인 첫 화면(히어로)·플랫폼 첫 화면에 둔다
+ * (12/2 CEO: 발표 자료의 홈페이지 QR로 들어온 분이 곧장 써 볼 수 있게). 베타 첫 화면은 회원가입·로그인이라 안내 한 줄을 붙인다.
+ * 주소는 www까지 — 10to10.ai.kr은 www로 한 번 더 넘어감.
+ */
+export const PLATFORM_BETA = {
+  url: PLATFORM_BETA_URL,
+  label: "텐투텐 앱, 웹에서 먼저 써 보기",
+  note: "베타 운영 중 · 회원가입 후 이용하실 수 있어요",
+} as const;
