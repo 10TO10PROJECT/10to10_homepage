@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HomeGather } from "@/components/sections/home/HomeGather";
+import { BetaWebLink } from "@/components/sections/home/BetaWebLink";
 import { FeedAxes } from "@/components/sections/platform/FeedAxes";
 import { SeminarHub } from "@/components/sections/platform/SeminarHub";
 import { FounderStory } from "@/components/sections/platform/FounderStory";
@@ -36,6 +37,10 @@ export const metadata: Metadata = {
 export default function PlatformPage() {
   return (
     <div className="m-dark -mt-16 bg-[var(--color-onyx)] pt-16 text-[var(--color-ivory)]">
+      {/* 12/2 CEO: 앱 출시 전 웹 베타 바로가기 — 첫 화면에서 바로 보이게 애니메이션 무대 위(무대 속 장면은 자동으로 바뀌므로 그 밖에 둔다) */}
+      <div className="m-wrap flex justify-center pt-4 md:pt-8">
+        <BetaWebLink />
+      </div>
       <HomeGather variant="platform" />
       <FeedAxes />
       <SeminarHub />

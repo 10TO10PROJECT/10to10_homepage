@@ -8,6 +8,7 @@ import { useSectionProgress } from "@/components/motion/useSectionProgress";
 import { useReducedMotionSafe } from "@/components/motion/useReducedMotionSafe";
 import { HOME_HERO } from "@/lib/content/home";
 import { ChalkUnderline } from "@/components/sections/home/ChalkUnderline";
+import { BetaWebLink } from "@/components/sections/home/BetaWebLink";
 
 /**
  * 메인 히어로 — 템플릿(Mercury) 구조: 화면 가득한 실사 + 어두운 덮개 + 가운데 정렬 제목.
@@ -81,7 +82,9 @@ export function HomeHero() {
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-[12px] text-white/50">{HOME_HERO.photo.caption}</p>
+        {/* 12/2 CEO: 앱 출시 전 웹 베타 바로가기 — 발표 QR(홈페이지)로 들어온 분이 첫 화면에서 바로 써 볼 수 있게 */}
+        <BetaWebLink className="mt-6 md:mt-8" />
+        <p className="mt-7 text-[12px] text-white/50 md:mt-8">{HOME_HERO.photo.caption}</p>
       </motion.div>
     </section>
   );
