@@ -16,10 +16,9 @@ export function Footer({ tone = "light" }: { tone?: "light" | "dark" }) {
         <div className="grid gap-12 md:grid-cols-4">
           <div className="md:col-span-2">
             <Logo height={32} variant="mint" />
+            {/* 사업자 관련 표기(상호·대표자)는 싣지 않음 — 2026-12-08 CEO 지시(네이버 광고 심사: 개인 광고인데 하단 사업자 정보로 반려) */}
             <p className="mt-4 text-[15px] leading-relaxed text-white/60">
-              {COMPANY.legalName}
-              <br />
-              대표 {COMPANY.ceo}
+              동네 학원과 학부모를 잇는 교육 플랫폼
             </p>
             <a
               href={COMPANY.kakaoUrl}
@@ -76,7 +75,7 @@ export function Footer({ tone = "light" }: { tone?: "light" | "dark" }) {
             개인정보 처리방침
           </Link>
           <span>
-            © {new Date().getFullYear()} {COMPANY.legalName}. All rights reserved.
+            © {new Date().getFullYear()} {COMPANY.brandName}. All rights reserved.
           </span>
         </div>
       </Container>
