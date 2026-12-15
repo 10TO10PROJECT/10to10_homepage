@@ -4,7 +4,7 @@
  * 바가 없으면 우하단 카톡 버튼(KakaoFab)도 바 위로 띄우지 않고 화면 아래로 내린다.
  * 사전 예약 전용 페이지(/prereg, 11/22)도 — 폼 하나만 있는 페이지라 하단 바가 제출 버튼을 가리지 않게.
  */
-export const STICKY_CTA_HIDDEN_PATHS = ["/privacy", "/prereg"] as const;
+export const STICKY_CTA_HIDDEN_PATHS = ["/privacy", "/prereg", "/app"] as const;
 
 export function hasStickyCta(pathname: string | null | undefined): boolean {
   if (!pathname) return true;
