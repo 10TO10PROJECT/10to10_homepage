@@ -316,7 +316,7 @@ export const STAGE_TEAM = {
       "메가스터디 국어 강사 조교 · 스파르타 입시연구소 입시 컨설팅 조교",
       "5년차 입시 과외",
     ],
-    photo: "/team/shin-hyunwoo-cutout.png",
+    photo: "/team/shin-hyunwoo-studio.jpg",
   },
   coo: {
     name: "최선우",
@@ -328,7 +328,7 @@ export const STAGE_TEAM = {
       "에듀플렉스 튜터",
       "입시 과외",
     ],
-    photo: "/team/choi-sunwoo-cutout.png",
+    photo: "/team/choi-sunwoo-studio.jpg",
   },
   team: {
     title: "기획·개발·디자인·마케팅이 한 테이블에 앉는 팀",
