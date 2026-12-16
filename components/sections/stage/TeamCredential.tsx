@@ -55,22 +55,18 @@ export function TeamCredential() {
           </div>
         </FadeIn>
 
-        {/* 대표·COO — 누끼 인물 + 민트 판(머리는 판 위로), 카드 테두리 없이 크게 */}
+        {/* 대표·COO — 스튜디오 프로필 사진(2026.11 촬영) 원본 배경 그대로 */}
         <div className="mt-14 grid gap-14 md:mt-16 md:grid-cols-2 md:gap-10">
           {[STAGE_TEAM.ceo, STAGE_TEAM.coo].map((m, i) => (
             <FadeIn key={m.name} delay={i * 0.08}>
               <div className="flex h-full flex-col">
-                <div className="relative aspect-[4/5] w-full max-w-[320px] overflow-hidden rounded-b-[var(--radius-card)]">
-                  <div
-                    aria-hidden
-                    className="absolute inset-x-0 bottom-0 top-[26%] rounded-[var(--radius-card)] bg-[var(--color-mint-100)]"
-                  />
+                <div className="relative aspect-[4/5] w-full max-w-[320px] overflow-hidden rounded-[var(--radius-card)] bg-[var(--color-ink-100)]">
                   <Image
                     src={m.photo}
                     alt={`${m.name} ${m.role}`}
                     fill
                     sizes="(min-width: 768px) 320px, 80vw"
-                    className="object-contain object-bottom"
+                    className="object-cover object-top"
                   />
                 </div>
                 <div className="mt-6">
